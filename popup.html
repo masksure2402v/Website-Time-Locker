@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 400px;
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8f9fa;
+    }
+    .no-rules {
+      text-align: center;
+      color: #999;
+      font-style: italic;
+      padding: 20px;
+    }
+    
+    .rule.protected {
+      border-left: 4px solid #ffc107;
+    }
+    
+    .rule.protected::before {
+      content: '🔐';
+      margin-right: 8px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #333;
+    }
+    
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .section h2 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      color: #555;
+    }
+    
+    .rule {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    
+    .rule-info {
+      flex: 1;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .rule-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .toggle {
+      width: 40px;
+      height: 20px;
+      background: #ccc;
+      border-radius: 20px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+    
+    .toggle.active {
+      background: #4CAF50;
+    }
+    
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s;
+    }
+    
+    .toggle.active::after {
+      transform: translateX(20px);
+    }
+    
+    .delete-btn {
+      background: #ff4757;
+      border: none;
+      border-radius: 4px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 14px;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    
+    .delete-btn:hover {
+      background: #ff3838;
+      transform: scale(1.1);
+    }
+    
+    .form {
+      margin-top: 16px;
+    }
+    
+    .form input, .form select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    
+    .form button {
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .form button:hover {
+      background: #0056b3;
+    }
+    
+    .stats {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .time-display {
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .password-status {
+      margin-top: 8px;
+      font-size: 12px;
+      padding: 8px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    
+    .password-status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .password-status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .password-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    
+    .password-modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      min-width: 300px;
+      text-align: center;
+    }
+    
+    .password-modal h3 {
+      margin: 0 0 15px 0;
+      color: #333;
+    }
+    
+    .password-modal input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    
+    .password-modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    
+    .password-modal button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .password-modal .confirm-btn {
+      background: #007bff;
+      color: white;
+    }
+    
+    .password-modal .cancel-btn {
+      background: #6c757d;
+      color: white;
+    }
+    
+    .password-modal button:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🔒 Website Time Locker</h1>
+  </div>
+  
+  <div class="section">
+    <h2>Password Settings</h2>
+    <div class="form">
+      <input type="password" id="currentPassword" placeholder="Current password (required)" required>
+      <input type="password" id="newPassword" placeholder="New password" required>
+      <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
+      <button id="changePassword">Change Password</button>
+    </div>
+    <div id="passwordStatus" class="password-status"></div>
+  </div>
+  
+  <div class="section">
+    <h2>Add New Rule</h2>
+    <div class="form">
+      <input type="text" id="trackingSite" placeholder="Tracking site (e.g., github.com)">
+      <input type="number" id="requiredMinutes" placeholder="Required minutes" min="1">
+      <input type="text" id="targetSite" placeholder="Target site to lock (e.g., youtube.com)">
+      <button id="addRule">Add Rule</button>
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>Active Rules</h2>
+    <div id="rulesList">
+      <div class="no-rules">No rules configured</div>
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>Today's Time Tracking</h2>
+    <div id="timeStats" class="stats">
+      Loading...
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
